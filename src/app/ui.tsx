@@ -14,7 +14,7 @@ export function Nav() {
     { href: "/rent/", label: "월세 공제" },
     { href: "/card/", label: "카드" },
     { href: "/family/", label: "자녀·연금저축" },
-    { href: "/medical/", label: "의료비·기부금" },
+    { href: "/medical/", label: "의료비·교육비 등" },
     { href: "/settings/", label: "내 정보·설정" },
   ];
   return (

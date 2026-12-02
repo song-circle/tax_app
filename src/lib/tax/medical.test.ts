@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { medicalCredit } from "./medical";
 import { donationCredit } from "./donation";
+import { insEduCredit } from "./insedu";
 
 const m = { totalSalary: 40_000_000, general: 0, special: 0, premature: 0, infertility: 0 };
 
@@ -63,5 +64,18 @@ describe("기부금 세액공제", () => {
     const r = donationCredit({ ...d, general: 1_000_000, religious: 5_000_000 });
     // 한도 287.5만 + min(575만, 100만) = 387.5만
     expect(r.generalAllowed).toBe(3_875_000);
+  });
+});
+
+describe("보험료·교육비 세액공제", () => {
+  const z = { insurance: 0, disabledInsurance: 0, eduSelf: 0, eduPreschool: [], eduSchool: [], eduCollege: [], eduDisabled: 0 };
+  it("보장성 보험료 100만원 한도 12%", () => {
+    expect(insEduCredit({ ...z, insurance: 1_500_000 }).insurance).toBe(120_000);
+    expect(insEduCredit({ ...z, insurance: 500_000, disabledInsurance: 2_000_000 }).insurance).toBe(60_000 + 150_000);
+  });
+  it("교육비: 1명당 한도 따로", () => {
+    const r = insEduCredit({ ...z, eduSelf: 5_000_000, eduSchool: [4_000_000, 1_000_000], eduCollege: [10_000_000] });
+    expect(r.eduBase).toBe(5_000_000 + 3_000_000 + 1_000_000 + 9_000_000);
+    expect(r.education).toBe(2_700_000);
   });
 });

@@ -32,6 +32,7 @@ export interface MyData {
   items: TaxItem[]; // 내가 등록한 고지·환급·체납 내역
   medical: { general: number; special: number; premature: number; infertility: number };
   donation: { special: number; general: number; religious: number };
+  insedu: { insurance: number; disabledInsurance: number; eduSelf: number; eduPreschool: number[]; eduSchool: number[]; eduCollege: number[]; eduDisabled: number };
   missed: Record<string, MissedInput>; // 귀속연도 -> 지난 연말정산 다시 계산
   children: Child[];
   pension: { savings: number; irp: number; isaTransfer: number };
@@ -68,6 +69,7 @@ export function defaultData(today = new Date()): MyData {
     items: [],
     medical: { general: 0, special: 0, premature: 0, infertility: 0 },
     donation: { special: 0, general: 0, religious: 0 },
+    insedu: { insurance: 0, disabledInsurance: 0, eduSelf: 0, eduPreschool: [], eduSchool: [], eduCollege: [], eduDisabled: 0 },
     missed: {},
     children: [],
     pension: { savings: 0, irp: 0, isaTransfer: 0 },

@@ -9,11 +9,14 @@ import { yearEnd, type YearEndResult } from "./tax/yearend";
 import { cardDeduction } from "./tax/card";
 import { childCredit } from "./tax/child";
 import { pensionCredit } from "./tax/pension";
+import { insEduCredit } from "./tax/insedu";
 
 export interface Summary {
   rent: RentResult | null;
   medical: number;
   donation: number;
+  insurance: number;
+  education: number;
   card: number; // 신용카드 등 소득공제
   child: number; // 자녀세액공제
   pension: number; // 연금계좌세액공제
@@ -29,6 +32,7 @@ export function summarize(d: MyData): Summary | null {
     : null;
   const medical = medicalCredit({ totalSalary: salary, ...d.medical }).credit;
   const donation = donationCredit({ incomeAmount: income, ...d.donation }).credit;
+  const ie = insEduCredit(d.insedu);
   const card = cardDeduction({ totalSalary: salary, ...d.card }).deduction;
   const child = childCredit(d.year, d.children).credit;
   const pension = pensionCredit({ totalSalary: salary, incomeAmount: income, onlyEarned: !d.otherIncome, ...d.pension }).credit;
@@ -37,8 +41,8 @@ export function summarize(d: MyData): Summary | null {
     ...d.yearend,
     otherDeduction: d.yearend.otherDeduction + card,
     otherCredit: d.yearend.otherCredit + child + pension,
-    specialCredits: medical + donation,
+    specialCredits: medical + donation + ie.insurance + ie.education,
     rentCredit: rent && rent.eligible !== "fail" ? rent.credit : 0,
   });
-  return { rent, medical, donation, card, child, pension, yearEnd: ye };
+  return { rent, medical, donation, insurance: ie.insurance, education: ie.education, card, child, pension, yearEnd: ye };
 }
