@@ -10,6 +10,7 @@ export function Nav() {
     { href: "/", label: "한눈에" },
     { href: "/yearend/", label: "연말정산" },
     { href: "/items/", label: "세금 찾기" },
+    { href: "/missed/", label: "놓친 공제" },
     { href: "/rent/", label: "월세 공제" },
     { href: "/card/", label: "카드" },
     { href: "/family/", label: "자녀·연금저축" },
