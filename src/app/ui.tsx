@@ -13,6 +13,7 @@ export function Nav() {
     { href: "/missed/", label: "놓친 공제" },
     { href: "/rent/", label: "월세 공제" },
     { href: "/card/", label: "카드" },
+    { href: "/housing/", label: "주택자금" },
     { href: "/family/", label: "자녀·연금저축" },
     { href: "/medical/", label: "의료비·교육비 등" },
     { href: "/settings/", label: "내 정보·설정" },

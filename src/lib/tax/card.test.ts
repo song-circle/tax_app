@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cardDeduction, type CardInput } from "./card";
+import { housingDeduction, type HousingInput } from "./housing";
 
 const x: CardInput = { totalSalary: 40_000_000, credit: 0, debit: 0, culture: 0, market: 0, transit: 0, children: 0 };
 
@@ -43,5 +44,29 @@ describe("신용카드 등 소득공제", () => {
     const r = cardDeduction({ ...x, totalSalary: 80_000_000, culture: 1_000_000, debit: 40_000_000, market: 10_000_000 });
     expect(r.parts.find((p) => p.label === "도서·공연·영화·체육")).toBeUndefined();
     expect(r.extra).toBe(2_000_000);
+  });
+});
+
+describe("주택자금 소득공제", () => {
+  const h: HousingInput = { totalSalary: 40_000_000, homelessHead: true, subscription: 0, leaseRepay: 0, mortgageInterest: 0, tier: "none" };
+  it("청약저축 300만원까지 40%", () => {
+    expect(housingDeduction({ ...h, subscription: 2_400_000 }).deduction).toBe(960_000);
+    expect(housingDeduction({ ...h, subscription: 5_000_000 }).deduction).toBe(1_200_000);
+  });
+  it("총급여 7천만원 넘으면 청약 공제 없음", () => {
+    expect(housingDeduction({ ...h, totalSalary: 75_000_000, subscription: 3_000_000 }).subscription).toBe(0);
+  });
+  it("청약 + 전세대출 합계 400만원", () => {
+    const r = housingDeduction({ ...h, subscription: 3_000_000, leaseRepay: 10_000_000 });
+    expect(r.subscription).toBe(1_200_000);
+    expect(r.lease).toBe(2_800_000);
+    expect(r.deduction).toBe(4_000_000);
+  });
+  it("세대주가 아니면 0", () => {
+    expect(housingDeduction({ ...h, homelessHead: null, subscription: 3_000_000 }).deduction).toBe(0);
+  });
+  it("주택담보대출 이자: 조건별 한도", () => {
+    expect(housingDeduction({ ...h, homelessHead: false, mortgageInterest: 25_000_000, tier: "t2000" }).deduction).toBe(20_000_000);
+    expect(housingDeduction({ ...h, homelessHead: false, mortgageInterest: 9_000_000, tier: "t600" }).deduction).toBe(6_000_000);
   });
 });

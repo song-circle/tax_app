@@ -7,6 +7,7 @@ import type { RentPayment } from "./tax/rent";
 import type { TaxItem } from "./types";
 import type { Child } from "./tax/child";
 import type { MissedInput } from "./tax/missed";
+import type { MortgageTier } from "./tax/housing";
 
 export type Tri = boolean | null; // 예 / 아니오 / 모름
 
@@ -36,6 +37,7 @@ export interface MyData {
   missed: Record<string, MissedInput>; // 귀속연도 -> 지난 연말정산 다시 계산
   children: Child[];
   pension: { savings: number; irp: number; isaTransfer: number };
+  housing: { subscription: number; leaseRepay: number; mortgageInterest: number; tier: MortgageTier };
   card: { credit: number; debit: number; culture: number; market: number; transit: number; children: number };
   yearend: { people: number; elderly: number; disabled: number; socialInsurance: number; otherDeduction: number; otherCredit: number; prepaid: number };
   checked: Record<string, string>; // 한 번씩 확인할 곳: id -> 확인한 날짜(YYYY-MM-DD)
@@ -73,6 +75,7 @@ export function defaultData(today = new Date()): MyData {
     missed: {},
     children: [],
     pension: { savings: 0, irp: 0, isaTransfer: 0 },
+    housing: { subscription: 0, leaseRepay: 0, mortgageInterest: 0, tier: "none" },
     card: { credit: 0, debit: 0, culture: 0, market: 0, transit: 0, children: 0 },
     yearend: { people: 1, elderly: 0, disabled: 0, socialInsurance: 0, otherDeduction: 0, otherCredit: 0, prepaid: 0 },
     checked: {},
