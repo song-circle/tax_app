@@ -57,8 +57,8 @@ export function cardDeduction(x: CardInput): CardResult {
   const spent = parts.reduce((a, p) => a + p.amount, 0);
   const notes = [
     `총급여의 25%(${new Intl.NumberFormat("ko-KR").format(T)}원)를 넘게 쓴 금액부터 공제됩니다. 문턱은 공제율이 낮은 신용카드부터 채웁니다.`,
-    "25%까지는 혜택이 큰 신용카드로, 넘는 부분은 체크카드·현금영수증(30%)으로 쓰면 공제가 커집니다.",
-    "보험료, 세금·공과금, 아파트 관리비, 상품권 구매, 해외 사용, 자동차 구입(중고차 10% 제외)은 들어가지 않습니다.",
+    "25%까지는 카드사 혜택이 큰 신용카드로 쓰고, 넘는 부분은 체크카드·현금영수증(30%)으로 쓰면 공제가 커집니다.",
+    "보험료, 세금·공과금, 아파트 관리비, 상품권 구매, 해외 사용, 자동차 구입은 들어가지 않습니다(중고차는 구입액의 10%만 들어감).",
     "2026년 9월 시행 개정 내용이 반영됐는지는 아직 확인하지 못했습니다. 대중교통 공제를 2027년부터 없애는 개편안이 보도됐습니다(2026년 사용분은 해당 없음).",
   ];
   return { threshold: T, spent, gross, limit, extra, deduction: base + extra, parts: done, notes };

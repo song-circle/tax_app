@@ -6,11 +6,13 @@ import { rentCredit, type RentResult } from "./tax/rent";
 import { medicalCredit } from "./tax/medical";
 import { donationCredit } from "./tax/donation";
 import { yearEnd, type YearEndResult } from "./tax/yearend";
+import { cardDeduction } from "./tax/card";
 
 export interface Summary {
   rent: RentResult | null;
   medical: number;
   donation: number;
+  card: number; // 신용카드 등 소득공제
   yearEnd: YearEndResult;
 }
 
@@ -23,11 +25,13 @@ export function summarize(d: MyData): Summary | null {
     : null;
   const medical = medicalCredit({ totalSalary: salary, ...d.medical }).credit;
   const donation = donationCredit({ incomeAmount: income, ...d.donation }).credit;
+  const card = cardDeduction({ totalSalary: salary, ...d.card }).deduction;
   const ye = yearEnd({
     totalSalary: salary,
     ...d.yearend,
+    otherDeduction: d.yearend.otherDeduction + card,
     specialCredits: medical + donation,
     rentCredit: rent && rent.eligible !== "fail" ? rent.credit : 0,
   });
-  return { rent, medical, donation, yearEnd: ye };
+  return { rent, medical, donation, card, yearEnd: ye };
 }
