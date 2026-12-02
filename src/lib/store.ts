@@ -30,6 +30,7 @@ export interface MyData {
   items: TaxItem[]; // 내가 등록한 고지·환급·체납 내역
   medical: { general: number; special: number; premature: number; infertility: number };
   donation: { special: number; general: number; religious: number };
+  yearend: { people: number; elderly: number; disabled: number; socialInsurance: number; otherDeduction: number; otherCredit: number; prepaid: number };
   checked: Record<string, string>; // 한 번씩 확인할 곳: id -> 확인한 날짜(YYYY-MM-DD)
   claudeKey: string; // 선택: AI 분석용 본인 키
   aiConsent: boolean; // AI로 보내는 것에 동의
@@ -61,6 +62,7 @@ export function defaultData(today = new Date()): MyData {
     items: [],
     medical: { general: 0, special: 0, premature: 0, infertility: 0 },
     donation: { special: 0, general: 0, religious: 0 },
+    yearend: { people: 1, elderly: 0, disabled: 0, socialInsurance: 0, otherDeduction: 0, otherCredit: 0, prepaid: 0 },
     checked: {},
     claudeKey: "",
     aiConsent: false,

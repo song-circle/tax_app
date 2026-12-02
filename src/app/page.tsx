@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { mockProfile } from "@/lib/mock-data";
 import { useMyData } from "@/lib/store";
-import { rentCredit } from "@/lib/tax/rent";
-import { earnedIncomeAmount } from "@/lib/tax/earned";
-import { medicalCredit } from "@/lib/tax/medical";
-import { donationCredit } from "@/lib/tax/donation";
+import { summarize } from "@/lib/summary";
 import {
   STATUS_LABEL,
   STATUS_STYLE,
@@ -25,21 +22,9 @@ export default function Home() {
   const { data, loaded } = useMyData();
   if (!loaded) return null;
 
-  const rent =
-    data.rent && data.totalSalary !== null
-      ? rentCredit({
-          year: data.year,
-          totalSalary: data.totalSalary,
-          comprehensiveIncome: data.otherIncome ? earnedIncomeAmount(data.totalSalary) + data.otherIncome : undefined,
-          ...data.rent,
-        })
-      : null;
-
-  const other =
-    data.totalSalary === null
-      ? null
-      : medicalCredit({ totalSalary: data.totalSalary, ...data.medical }).credit +
-        donationCredit({ incomeAmount: earnedIncomeAmount(data.totalSalary) + (data.otherIncome ?? 0), ...data.donation }).credit;
+  const calc = summarize(data);
+  const rent = calc?.rent ?? null;
+  const other = calc ? calc.medical + calc.donation : null;
 
   // 내가 등록한 내역이 있으면 그것을, 없으면 (켜 둔 경우) 샘플을 보여 준다.
   const mine: TaxProfile | null =
@@ -52,6 +37,18 @@ export default function Home() {
     return (
       <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
         <h1 className="text-2xl font-bold">내 세금 한눈에</h1>
+        <Link href="/yearend/" className="block rounded-xl border-2 border-emerald-300 p-5 hover:bg-emerald-50/50 dark:border-emerald-800 dark:hover:bg-emerald-950/30">
+          <p className="text-sm text-zinc-500">{data.year}년 연말정산 미리보기</p>
+          {!calc ? (
+            <p className="mt-1 text-sm">총급여와 급여명세서 금액을 넣으면 돌려받을지 더 낼지 계산합니다 →</p>
+          ) : data.yearend.prepaid === 0 ? (
+            <p className="mt-1 text-sm">이미 낸 소득세(급여명세서)를 넣으면 환급 예상액이 나옵니다 → 결정세액 {formatWon(calc.yearEnd.decidedTax)}</p>
+          ) : (
+            <p className={`mt-1 text-2xl font-bold ${calc.yearEnd.balance <= 0 ? "text-emerald-600" : "text-red-600"}`}>
+              {calc.yearEnd.balance <= 0 ? `${formatWon(-calc.yearEnd.balance)} 돌려받음` : `${formatWon(calc.yearEnd.balance)} 더 냄`} <span className="text-sm font-normal text-zinc-500">예상</span>
+            </p>
+          )}
+        </Link>
         <div className="grid gap-4 sm:grid-cols-2">
           <RentCard credit={rent?.credit ?? null} state={rent?.eligible ?? null} year={data.year} />
           <Link href="/medical/" className="block rounded-xl border border-emerald-200 p-5 hover:bg-emerald-50/50 dark:border-emerald-900 dark:hover:bg-emerald-950/30">
@@ -94,7 +91,19 @@ export default function Home() {
         <SummaryCard label="체납" amount={sum(overdue)} count={overdue.length} tone="text-red-600" />
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <Link href="/yearend/" className="block rounded-xl border-2 border-emerald-300 p-5 hover:bg-emerald-50/50 dark:border-emerald-800 dark:hover:bg-emerald-950/30">
+          <p className="text-sm text-zinc-500">{data.year}년 연말정산 미리보기</p>
+          {!calc ? (
+            <p className="mt-1 text-sm">총급여와 급여명세서 금액을 넣으면 돌려받을지 더 낼지 계산합니다 →</p>
+          ) : data.yearend.prepaid === 0 ? (
+            <p className="mt-1 text-sm">이미 낸 소득세(급여명세서)를 넣으면 환급 예상액이 나옵니다 → 결정세액 {formatWon(calc.yearEnd.decidedTax)}</p>
+          ) : (
+            <p className={`mt-1 text-2xl font-bold ${calc.yearEnd.balance <= 0 ? "text-emerald-600" : "text-red-600"}`}>
+              {calc.yearEnd.balance <= 0 ? `${formatWon(-calc.yearEnd.balance)} 돌려받음` : `${formatWon(calc.yearEnd.balance)} 더 냄`} <span className="text-sm font-normal text-zinc-500">예상</span>
+            </p>
+          )}
+        </Link>
+        <div className="grid gap-4 sm:grid-cols-2">
           <RentCard credit={rent?.credit ?? null} state={rent?.eligible ?? null} year={data.year} />
           <Link href="/medical/" className="block rounded-xl border border-emerald-200 p-5 hover:bg-emerald-50/50 dark:border-emerald-900 dark:hover:bg-emerald-950/30">
             <p className="text-sm text-zinc-500">{data.year}년 의료비·기부금 공제</p>
