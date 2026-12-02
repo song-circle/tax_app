@@ -1,5 +1,10 @@
-import { connection } from "next/server";
-import { getTaxProfile } from "@/lib/providers";
+"use client";
+
+import Link from "next/link";
+import { mockProfile } from "@/lib/mock-data";
+import { useMyData } from "@/lib/store";
+import { rentCredit } from "@/lib/tax/rent";
+import { earnedIncomeAmount } from "@/lib/tax/earned";
 import {
   STATUS_LABEL,
   STATUS_STYLE,
@@ -14,18 +19,30 @@ function sum(items: TaxItem[]) {
   return items.reduce((acc, item) => acc + item.amount, 0);
 }
 
-export default async function Home() {
-  await connection();
+export default function Home() {
+  const { data, loaded } = useMyData();
+  if (!loaded) return null;
 
-  let profile: TaxProfile;
-  try {
-    profile = await getTaxProfile();
-  } catch (error) {
+  const rent =
+    data.rent && data.totalSalary !== null
+      ? rentCredit({
+          year: data.year,
+          totalSalary: data.totalSalary,
+          comprehensiveIncome: data.otherIncome ? earnedIncomeAmount(data.totalSalary) + data.otherIncome : undefined,
+          ...data.rent,
+        })
+      : null;
+
+  // 실제 고지·환급 내역 올리기는 다음 단계. 그 전까지는 샘플(켜 둔 경우)만 보여 준다.
+  const profile: TaxProfile | null = data.showSample ? mockProfile : null;
+
+  if (!profile) {
     return (
-      <main className="mx-auto max-w-5xl p-6">
+      <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
         <h1 className="text-2xl font-bold">내 세금 한눈에</h1>
-        <p className="mt-4 rounded-lg bg-red-50 p-4 text-red-800 dark:bg-red-950 dark:text-red-200">
-          데이터를 불러오지 못했습니다: {error instanceof Error ? error.message : String(error)}
+        <RentCard credit={rent?.credit ?? null} state={rent?.eligible ?? null} year={data.year} />
+        <p className="text-sm text-zinc-500">
+          홈택스·위택스 고지·환급 내역 올리기는 준비 중입니다. <Link className="underline" href="/settings/">설정</Link>에서 샘플 데이터를 켜면 화면을 미리 볼 수 있습니다.
         </p>
       </main>
     );
@@ -45,8 +62,7 @@ export default async function Home() {
           </p>
         </div>
         <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-          {profile.source === "mock" ? "샘플 데이터" : "CODEF 실데이터"} · 조회{" "}
-          {new Date(profile.fetchedAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}
+          {profile.source === "mock" ? "샘플 데이터 (설정에서 끄기)" : "내 자료"}
         </span>
       </header>
 
@@ -56,7 +72,9 @@ export default async function Home() {
         <SummaryCard label="체납" amount={sum(overdue)} count={overdue.length} tone="text-red-600" />
       </section>
 
-      <AnalysisPanel />
+      <RentCard credit={rent?.credit ?? null} state={rent?.eligible ?? null} year={data.year} />
+
+      <AnalysisPanel profile={profile} apiKey={data.claudeKey} consent={data.aiConsent} />
 
       <ItemTable title="국세 (홈택스)" items={profile.items.filter((i) => i.category === "national")} />
       <ItemTable title="지방세 (위택스)" items={profile.items.filter((i) => i.category === "local")} />
@@ -94,6 +112,22 @@ export default async function Home() {
         복잡한 사안은 세무사 상담을 권장합니다.
       </footer>
     </main>
+  );
+}
+
+function RentCard({ credit, state, year }: { credit: number | null; state: "ok" | "fail" | "unknown" | null; year: number }) {
+  return (
+    <Link href="/rent/" className="block rounded-xl border border-emerald-200 p-5 hover:bg-emerald-50/50 dark:border-emerald-900 dark:hover:bg-emerald-950/30">
+      <p className="text-sm text-zinc-500">{year}년 월세 세액공제</p>
+      {credit === null ? (
+        <p className="mt-1 text-sm">월세를 내고 있다면 등록하고 돌려받을 금액을 확인하세요 →</p>
+      ) : (
+        <p className="mt-1 text-2xl font-bold text-emerald-600">
+          {formatWon(credit)}{" "}
+          <span className="text-sm font-normal text-zinc-500">{state === "ok" ? "예상" : state === "unknown" ? "확인할 것 남음" : "요건 안 맞음"}</span>
+        </p>
+      )}
+    </Link>
   );
 }
 

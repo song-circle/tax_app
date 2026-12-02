@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { Analysis } from "@/lib/analyze";
+import { analyzeTaxProfile, type Analysis } from "@/lib/analyze";
 import { formatWon } from "@/lib/format";
+import type { TaxProfile } from "@/lib/types";
 
 const CONFIDENCE_LABEL = { high: "가능성 높음", medium: "확인 필요", low: "가능성 낮음" } as const;
 
-export default function AnalysisPanel() {
+// AI 분석은 사용자가 넣은 본인 키로 이 기기에서 Anthropic을 바로 부른다(앱 서버 없음).
+export default function AnalysisPanel({ profile, apiKey, consent }: { profile: TaxProfile; apiKey: string; consent: boolean }) {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -15,16 +17,14 @@ export default function AnalysisPanel() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/analyze", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "분석 실패");
-      setAnalysis(data.analysis);
+      setAnalysis(await analyzeTaxProfile(profile, apiKey));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
   }
+  const ready = apiKey !== "" && consent;
 
   return (
     <section className="rounded-xl border border-violet-200 bg-violet-50/50 p-5 dark:border-violet-900 dark:bg-violet-950/30">
@@ -35,13 +35,15 @@ export default function AnalysisPanel() {
         </div>
         <button
           onClick={run}
-          disabled={loading}
+          disabled={loading || !ready}
+          title={ready ? "" : "설정에서 본인 Claude 키를 넣고 동의해야 합니다"}
           className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-50"
         >
           {loading ? "분석 중… (1~2분)" : analysis ? "다시 분석" : "분석 시작"}
         </button>
       </div>
 
+      {!ready && <p className="mt-3 text-xs text-zinc-500">설정에서 본인 Claude API 키를 넣고 자료 전송에 동의하면 쓸 수 있습니다(선택 기능).</p>}
       {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>}
 
       {analysis && (

@@ -49,8 +49,11 @@ const SYSTEM_PROMPT = `당신은 대한민국 개인·개인사업자 세금을 
 - 처리 방법은 홈택스/위택스 메뉴 기준으로 구체적으로 안내합니다. 최종 제출과 납부는 사용자가 직접 합니다.
 - 모든 텍스트는 한국어로 작성합니다.`;
 
-export async function analyzeTaxProfile(profile: TaxProfile): Promise<Analysis> {
-  const client = new Anthropic();
+export async function analyzeTaxProfile(profile: TaxProfile, apiKey: string): Promise<Analysis> {
+  // 키는 사용자 본인 것이고 이 기기에서만 쓴다(앱 서버가 없음).
+  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+  // 이름은 보내지 않는다.
+  const safe = { ...profile, taxpayer: { ...profile.taxpayer, name: "" }, businesses: profile.businesses.map((b) => ({ ...b, bizNo: "" })) };
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
   const response = await client.beta.messages.parse({
@@ -67,7 +70,7 @@ export async function analyzeTaxProfile(profile: TaxProfile): Promise<Analysis> 
     messages: [
       {
         role: "user",
-        content: `오늘 날짜: ${today}\n\n세금 데이터(JSON):\n${JSON.stringify(profile, null, 2)}`,
+        content: `오늘 날짜: ${today}\n\n세금 데이터(JSON):\n${JSON.stringify(safe, null, 2)}`,
       },
     ],
   });
