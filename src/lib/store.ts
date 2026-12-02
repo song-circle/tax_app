@@ -44,6 +44,7 @@ export interface MyData {
   claudeKey: string; // 선택: AI 분석용 본인 키
   aiConsent: boolean; // AI로 보내는 것에 동의
   showSample: boolean; // 대시보드에 샘플 데이터 보기
+  guideStep: number; // 연말정산 따라가기에서 마지막으로 본 단계
 }
 
 const KEY = "tax-app:v1";
@@ -82,6 +83,7 @@ export function defaultData(today = new Date()): MyData {
     claudeKey: "",
     aiConsent: false,
     showSample: false,
+    guideStep: 0,
   };
 }
 

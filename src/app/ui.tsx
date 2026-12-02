@@ -6,23 +6,20 @@ import type { Tri } from "@/lib/store";
 
 export function Nav() {
   const path = usePathname();
+  // 공제별 화면(월세·카드·주택자금 등)은 '연말정산 따라가기' 안에서 순서대로 본다.
   const links = [
     { href: "/", label: "한눈에" },
-    { href: "/yearend/", label: "연말정산" },
-    { href: "/items/", label: "세금 찾기" },
+    { href: "/guide/", label: "연말정산 따라가기" },
     { href: "/missed/", label: "놓친 공제" },
-    { href: "/rent/", label: "월세 공제" },
-    { href: "/card/", label: "카드" },
-    { href: "/housing/", label: "주택자금" },
-    { href: "/family/", label: "자녀·연금저축" },
-    { href: "/medical/", label: "의료비·교육비 등" },
-    { href: "/settings/", label: "내 정보·설정" },
+    { href: "/items/", label: "세금 찾기" },
+    { href: "/settings/", label: "설정" },
   ];
+  const inGuide = ["/rent", "/card", "/housing", "/medical", "/family", "/yearend"].some((p) => path.startsWith(p));
   return (
     <nav className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
       <div className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 py-2 sm:px-6">
         {links.map((l) => {
-          const on = l.href === "/" ? path === "/" : path.startsWith(l.href.replace(/\/$/, ""));
+          const on = l.href === "/" ? path === "/" : path.startsWith(l.href.replace(/\/$/, "")) || (l.href === "/guide/" && inGuide);
           return (
             <Link
               key={l.href}
