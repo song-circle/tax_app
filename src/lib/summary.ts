@@ -7,12 +7,16 @@ import { medicalCredit } from "./tax/medical";
 import { donationCredit } from "./tax/donation";
 import { yearEnd, type YearEndResult } from "./tax/yearend";
 import { cardDeduction } from "./tax/card";
+import { childCredit } from "./tax/child";
+import { pensionCredit } from "./tax/pension";
 
 export interface Summary {
   rent: RentResult | null;
   medical: number;
   donation: number;
   card: number; // 신용카드 등 소득공제
+  child: number; // 자녀세액공제
+  pension: number; // 연금계좌세액공제
   yearEnd: YearEndResult;
 }
 
@@ -26,12 +30,15 @@ export function summarize(d: MyData): Summary | null {
   const medical = medicalCredit({ totalSalary: salary, ...d.medical }).credit;
   const donation = donationCredit({ incomeAmount: income, ...d.donation }).credit;
   const card = cardDeduction({ totalSalary: salary, ...d.card }).deduction;
+  const child = childCredit(d.year, d.children).credit;
+  const pension = pensionCredit({ totalSalary: salary, incomeAmount: income, onlyEarned: !d.otherIncome, ...d.pension }).credit;
   const ye = yearEnd({
     totalSalary: salary,
     ...d.yearend,
     otherDeduction: d.yearend.otherDeduction + card,
+    otherCredit: d.yearend.otherCredit + child + pension,
     specialCredits: medical + donation,
     rentCredit: rent && rent.eligible !== "fail" ? rent.credit : 0,
   });
-  return { rent, medical, donation, card, yearEnd: ye };
+  return { rent, medical, donation, card, child, pension, yearEnd: ye };
 }

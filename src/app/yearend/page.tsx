@@ -12,7 +12,7 @@ const MONEY: { key: keyof YE; label: string; help: string }[] = [
   { key: "prepaid", label: "이미 낸 소득세", help: "급여명세서의 '소득세'를 1년치 더한 것(지방소득세 빼고). 12월 급여까지 예상해서 넣으세요." },
   { key: "socialInsurance", label: "국민연금·건강보험·고용보험", help: "급여명세서에서 내가 낸 금액 1년 합계. 전액 소득공제됩니다." },
   { key: "otherDeduction", label: "그 밖의 소득공제", help: "주택청약·주택자금 공제 등을 알면 넣으세요. 신용카드 공제는 '카드' 화면에서 계산해 자동으로 들어갑니다." },
-  { key: "otherCredit", label: "그 밖의 세액공제", help: "자녀, 연금저축·IRP, 보장성 보험료, 교육비 세액공제 등을 알면 넣으세요." },
+  { key: "otherCredit", label: "그 밖의 세액공제", help: "보장성 보험료, 교육비 세액공제 등을 알면 넣으세요. 자녀·연금저축은 '자녀·연금저축' 화면에서 계산해 자동으로 들어갑니다." },
 ];
 
 function Row({ label, value, strong }: { label: string; value: number; strong?: boolean }) {
@@ -91,6 +91,8 @@ export default function YearEndPage() {
               <Row label="산출세액" value={s.yearEnd.computedTax} />
               <Row label="근로소득세액공제" value={s.yearEnd.earnedCredit} />
               <Row label={s.yearEnd.standardUsed ? "표준세액공제" : "월세·의료비·기부금 공제"} value={s.yearEnd.standardUsed ? 130_000 : (s.rent && s.rent.eligible !== "fail" ? s.rent.credit : 0) + s.medical + s.donation} />
+              {s.child > 0 && <Row label="자녀세액공제" value={s.child} />}
+              {s.pension > 0 && <Row label="연금계좌세액공제" value={s.pension} />}
               {data.yearend.otherCredit > 0 && <Row label="그 밖의 세액공제" value={data.yearend.otherCredit} />}
               <Row label="결정세액" value={s.yearEnd.decidedTax} strong />
               <Row label="이미 낸 소득세" value={data.yearend.prepaid} />

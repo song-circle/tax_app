@@ -5,6 +5,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { RentPayment } from "./tax/rent";
 import type { TaxItem } from "./types";
+import type { Child } from "./tax/child";
 
 export type Tri = boolean | null; // 예 / 아니오 / 모름
 
@@ -30,6 +31,8 @@ export interface MyData {
   items: TaxItem[]; // 내가 등록한 고지·환급·체납 내역
   medical: { general: number; special: number; premature: number; infertility: number };
   donation: { special: number; general: number; religious: number };
+  children: Child[];
+  pension: { savings: number; irp: number; isaTransfer: number };
   card: { credit: number; debit: number; culture: number; market: number; transit: number; children: number };
   yearend: { people: number; elderly: number; disabled: number; socialInsurance: number; otherDeduction: number; otherCredit: number; prepaid: number };
   checked: Record<string, string>; // 한 번씩 확인할 곳: id -> 확인한 날짜(YYYY-MM-DD)
@@ -63,6 +66,8 @@ export function defaultData(today = new Date()): MyData {
     items: [],
     medical: { general: 0, special: 0, premature: 0, infertility: 0 },
     donation: { special: 0, general: 0, religious: 0 },
+    children: [],
+    pension: { savings: 0, irp: 0, isaTransfer: 0 },
     card: { credit: 0, debit: 0, culture: 0, market: 0, transit: 0, children: 0 },
     yearend: { people: 1, elderly: 0, disabled: 0, socialInsurance: 0, otherDeduction: 0, otherCredit: 0, prepaid: 0 },
     checked: {},
