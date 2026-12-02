@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Link from "next/link";
 import { Nav } from "./ui";
 
 const geistSans = Geist({
@@ -27,6 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <Nav />
         <main className="mx-auto w-full max-w-5xl p-4 sm:p-6">{children}</main>
+        <footer className="mx-auto mt-auto flex w-full flex-wrap max-w-5xl gap-4 px-4 py-6 text-xs text-zinc-500 sm:px-6">
+          <Link href="/beta/" className="whitespace-nowrap underline">플레이스토어 테스터 모집</Link>
+          <Link href="/privacy/" className="whitespace-nowrap underline">개인정보처리방침</Link>
+          <span>참고용 계산이며 세무 상담이 아닙니다.</span>
+        </footer>
       </body>
     </html>
   );
