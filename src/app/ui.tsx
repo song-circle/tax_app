@@ -10,6 +10,7 @@ export function Nav() {
     { href: "/", label: "한눈에" },
     { href: "/items/", label: "세금 찾기" },
     { href: "/rent/", label: "월세 공제" },
+    { href: "/medical/", label: "의료비·기부금" },
     { href: "/settings/", label: "내 정보·설정" },
   ];
   return (

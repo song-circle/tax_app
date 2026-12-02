@@ -5,6 +5,8 @@ import { mockProfile } from "@/lib/mock-data";
 import { useMyData } from "@/lib/store";
 import { rentCredit } from "@/lib/tax/rent";
 import { earnedIncomeAmount } from "@/lib/tax/earned";
+import { medicalCredit } from "@/lib/tax/medical";
+import { donationCredit } from "@/lib/tax/donation";
 import {
   STATUS_LABEL,
   STATUS_STYLE,
@@ -33,6 +35,12 @@ export default function Home() {
         })
       : null;
 
+  const other =
+    data.totalSalary === null
+      ? null
+      : medicalCredit({ totalSalary: data.totalSalary, ...data.medical }).credit +
+        donationCredit({ incomeAmount: earnedIncomeAmount(data.totalSalary) + (data.otherIncome ?? 0), ...data.donation }).credit;
+
   // 내가 등록한 내역이 있으면 그것을, 없으면 (켜 둔 경우) 샘플을 보여 준다.
   const mine: TaxProfile | null =
     data.items.length > 0
@@ -44,7 +52,13 @@ export default function Home() {
     return (
       <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
         <h1 className="text-2xl font-bold">내 세금 한눈에</h1>
-        <RentCard credit={rent?.credit ?? null} state={rent?.eligible ?? null} year={data.year} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <RentCard credit={rent?.credit ?? null} state={rent?.eligible ?? null} year={data.year} />
+          <Link href="/medical/" className="block rounded-xl border border-emerald-200 p-5 hover:bg-emerald-50/50 dark:border-emerald-900 dark:hover:bg-emerald-950/30">
+            <p className="text-sm text-zinc-500">{data.year}년 의료비·기부금 공제</p>
+            {other ? <p className="mt-1 text-2xl font-bold text-emerald-600">{formatWon(other)} <span className="text-sm font-normal text-zinc-500">예상</span></p> : <p className="mt-1 text-sm">병원비·기부금이 있다면 넣어 보세요 →</p>}
+          </Link>
+        </div>
         <Link href="/items/" className="block rounded-xl border border-amber-300 p-5 hover:bg-amber-50/50 dark:border-amber-800 dark:hover:bg-amber-950/30">
           <p className="font-semibold">내 세금 찾기 →</p>
           <p className="mt-1 text-sm text-zinc-500">안 찾아간 환급금, 고지·체납을 홈택스·위택스에서 한 번씩 확인하고 적어 두면 여기에 모입니다.</p>
@@ -80,7 +94,13 @@ export default function Home() {
         <SummaryCard label="체납" amount={sum(overdue)} count={overdue.length} tone="text-red-600" />
       </section>
 
-      <RentCard credit={rent?.credit ?? null} state={rent?.eligible ?? null} year={data.year} />
+      <div className="grid gap-4 sm:grid-cols-2">
+          <RentCard credit={rent?.credit ?? null} state={rent?.eligible ?? null} year={data.year} />
+          <Link href="/medical/" className="block rounded-xl border border-emerald-200 p-5 hover:bg-emerald-50/50 dark:border-emerald-900 dark:hover:bg-emerald-950/30">
+            <p className="text-sm text-zinc-500">{data.year}년 의료비·기부금 공제</p>
+            {other ? <p className="mt-1 text-2xl font-bold text-emerald-600">{formatWon(other)} <span className="text-sm font-normal text-zinc-500">예상</span></p> : <p className="mt-1 text-sm">병원비·기부금이 있다면 넣어 보세요 →</p>}
+          </Link>
+        </div>
 
       <AnalysisPanel profile={profile} apiKey={data.claudeKey} consent={data.aiConsent} />
 
