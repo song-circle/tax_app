@@ -24,7 +24,7 @@ export default function CardPage() {
   const month = new Date().getMonth() + 1;
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 p-4 sm:p-6">
+    <div className="space-y-8">
       <header>
         <h1 className="text-2xl font-bold">신용카드 등 소득공제</h1>
         <p className="mt-1 text-sm text-zinc-500">
@@ -77,6 +77,6 @@ export default function CardPage() {
           </p>
         </section>
       )}
-    </main>
+    </div>
   );
 }

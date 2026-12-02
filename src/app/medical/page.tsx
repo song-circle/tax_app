@@ -44,7 +44,7 @@ export default function MedicalPage() {
   const setIE = (patch: Partial<IE>) => update((d) => ({ ...d, insedu: { ...d.insedu, ...patch } }));
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 p-4 sm:p-6">
+    <div className="space-y-8">
       <header>
         <h1 className="text-2xl font-bold">의료비·기부금·보험료·교육비 공제</h1>
         <p className="mt-1 text-sm text-zinc-500">
@@ -146,6 +146,6 @@ export default function MedicalPage() {
       <p className="text-xs text-zinc-500">
         세액공제 합계는 낼 세금(산출세액)보다 클 수 없고, 표준세액공제(13만원)와 함께 받을 수 없어서 실제 환급액은 다를 수 있습니다. 참고용 계산이며 세무 상담이 아닙니다.
       </p>
-    </main>
+    </div>
   );
 }

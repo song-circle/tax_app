@@ -40,7 +40,7 @@ export default function ItemsPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 p-4 sm:p-6">
+    <div className="space-y-8">
       <header>
         <h1 className="text-2xl font-bold">내 세금 찾기</h1>
         <p className="mt-1 text-sm text-zinc-500">
@@ -137,6 +137,6 @@ export default function ItemsPage() {
           {editing && <button onClick={() => { setForm(blank()); setEditing(null); }} className="rounded-md border border-zinc-300 px-4 py-1.5 text-sm dark:border-zinc-700">취소</button>}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

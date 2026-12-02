@@ -27,7 +27,7 @@ export default function FamilyPage() {
   const setKids = (fn: (k: MyData["children"]) => MyData["children"]) => update((d) => ({ ...d, children: fn(d.children) }));
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 p-4 sm:p-6">
+    <div className="space-y-8">
       <h1 className="text-2xl font-bold">자녀·연금저축 세액공제</h1>
 
       <section className="space-y-3 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
@@ -90,6 +90,6 @@ export default function FamilyPage() {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

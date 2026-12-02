@@ -35,9 +35,9 @@ export default function Home() {
 
   if (!profile) {
     return (
-      <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
+      <div className="space-y-6">
         <h1 className="text-2xl font-bold">내 세금 한눈에</h1>
-        <Link href="/yearend/" className="block rounded-xl border-2 border-emerald-300 p-5 hover:bg-emerald-50/50 dark:border-emerald-800 dark:hover:bg-emerald-950/30">
+        <Link href="/guide/" className="block rounded-xl border-2 border-emerald-300 p-5 hover:bg-emerald-50/50 dark:border-emerald-800 dark:hover:bg-emerald-950/30">
           <p className="text-sm text-zinc-500">{data.year}년 연말정산 미리보기</p>
           {!calc ? (
             <p className="mt-1 text-sm">총급여와 급여명세서 금액을 넣으면 돌려받을지 더 낼지 계산합니다 →</p>
@@ -61,7 +61,7 @@ export default function Home() {
           <p className="mt-1 text-sm text-zinc-500">안 찾아간 환급금, 고지·체납을 홈택스·위택스에서 한 번씩 확인하고 적어 두면 여기에 모입니다.</p>
         </Link>
         <p className="text-xs text-zinc-500"><Link className="underline" href="/settings/">설정</Link>에서 샘플 데이터를 켜면 화면을 미리 볼 수 있습니다.</p>
-      </main>
+      </div>
     );
   }
 
@@ -70,7 +70,7 @@ export default function Home() {
   const overdue = profile.items.filter((i) => i.status === "overdue");
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 p-4 sm:p-6">
+    <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">내 세금 한눈에</h1>
@@ -91,7 +91,7 @@ export default function Home() {
         <SummaryCard label="체납" amount={sum(overdue)} count={overdue.length} tone="text-red-600" />
       </section>
 
-      <Link href="/yearend/" className="block rounded-xl border-2 border-emerald-300 p-5 hover:bg-emerald-50/50 dark:border-emerald-800 dark:hover:bg-emerald-950/30">
+      <Link href="/guide/" className="block rounded-xl border-2 border-emerald-300 p-5 hover:bg-emerald-50/50 dark:border-emerald-800 dark:hover:bg-emerald-950/30">
           <p className="text-sm text-zinc-500">{data.year}년 연말정산 미리보기</p>
           {!calc ? (
             <p className="mt-1 text-sm">총급여와 급여명세서 금액을 넣으면 돌려받을지 더 낼지 계산합니다 →</p>
@@ -150,7 +150,7 @@ export default function Home() {
         이 앱은 조회와 분석을 돕는 도구입니다. 환급 신청과 납부는 홈택스·위택스에서 직접 확인 후 진행하세요.
         복잡한 사안은 세무사 상담을 권장합니다.
       </footer>
-    </main>
+    </div>
   );
 }
 

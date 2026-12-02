@@ -55,7 +55,7 @@ export default function MissedPage() {
   const total = Object.values(data.missed).map((m) => missed(m)).filter((m) => m.open).reduce((a, m) => a + m.refund + m.localRefund, 0);
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 p-4 sm:p-6">
+    <div className="space-y-8">
       <header>
         <h1 className="text-2xl font-bold">놓친 공제 찾기 (경정청구)</h1>
         <p className="mt-1 text-sm text-zinc-500">
@@ -131,6 +131,6 @@ export default function MissedPage() {
           <p className="text-xs text-zinc-500">근거: 국세기본법 제45조의2(경정 등의 청구), 소득세법·조세특례제한법 각 공제 조문. 참고용 계산이며 세무 상담이 아닙니다.</p>
         </section>
       )}
-    </main>
+    </div>
   );
 }

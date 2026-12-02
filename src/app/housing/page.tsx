@@ -25,7 +25,7 @@ export default function HousingPage() {
   const r = data.totalSalary === null ? null : housingDeduction({ totalSalary: data.totalSalary, homelessHead, ...data.housing });
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 p-4 sm:p-6">
+    <div className="space-y-8">
       <header>
         <h1 className="text-2xl font-bold">주택자금 소득공제</h1>
         <p className="mt-1 text-sm text-zinc-500">청약통장, 전세대출 상환, 주택담보대출 이자로 줄어드는 소득을 계산합니다.</p>
@@ -77,6 +77,6 @@ export default function HousingPage() {
           <p className="text-xs text-zinc-500">근거: <a className="underline" href={HOUSING_LAW.url} target="_blank" rel="noreferrer">{HOUSING_LAW.article}</a> ({HOUSING_LAW.checkedAt} 확인). 연말정산 미리보기에 자동으로 들어갑니다.</p>
         </section>
       )}
-    </main>
+    </div>
   );
 }

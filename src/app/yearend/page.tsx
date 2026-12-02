@@ -31,7 +31,7 @@ export default function YearEndPage() {
   const set = (k: keyof YE, v: number) => update((d) => ({ ...d, yearend: { ...d.yearend, [k]: v } }));
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 p-4 sm:p-6">
+    <div className="space-y-8">
       <header>
         <h1 className="text-2xl font-bold">{data.year}년 연말정산 미리보기</h1>
         <p className="mt-1 text-sm text-zinc-500">
@@ -105,6 +105,6 @@ export default function YearEndPage() {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }

@@ -30,7 +30,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-8 p-4 sm:p-6">
+    <div className="mx-auto max-w-3xl space-y-8">
       <h1 className="text-2xl font-bold">내 정보·설정</h1>
 
       <section className="space-y-3 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
@@ -92,6 +92,6 @@ export default function SettingsPage() {
         <p className="text-xs text-zinc-500">자료는 이 기기의 브라우저(앱) 저장소에만 있습니다. 폰과 컴퓨터 사이에 옮기려면 파일로 내보내고 가져오세요. 내보낸 파일에는 AI 키가 들어가지 않습니다.</p>
         {msg && <p className="text-sm text-emerald-700">{msg}</p>}
       </section>
-    </main>
+    </div>
   );
 }
