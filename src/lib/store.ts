@@ -4,6 +4,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import type { RentPayment } from "./tax/rent";
+import type { TaxItem } from "./types";
 
 export type Tri = boolean | null; // 예 / 아니오 / 모름
 
@@ -26,6 +27,8 @@ export interface MyData {
   totalSalary: number | null; // 총급여
   otherIncome: number | null; // 근로소득 말고 다른 종합소득금액(없으면 비움)
   rent: RentData | null;
+  items: TaxItem[]; // 내가 등록한 고지·환급·체납 내역
+  checked: Record<string, string>; // 한 번씩 확인할 곳: id -> 확인한 날짜(YYYY-MM-DD)
   claudeKey: string; // 선택: AI 분석용 본인 키
   aiConsent: boolean; // AI로 보내는 것에 동의
   showSample: boolean; // 대시보드에 샘플 데이터 보기
@@ -53,6 +56,8 @@ export function defaultData(today = new Date()): MyData {
     totalSalary: null,
     otherIncome: null,
     rent: null,
+    items: [],
+    checked: {},
     claudeKey: "",
     aiConsent: false,
     showSample: false,

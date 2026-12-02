@@ -33,17 +33,23 @@ export default function Home() {
         })
       : null;
 
-  // 실제 고지·환급 내역 올리기는 다음 단계. 그 전까지는 샘플(켜 둔 경우)만 보여 준다.
-  const profile: TaxProfile | null = data.showSample ? mockProfile : null;
+  // 내가 등록한 내역이 있으면 그것을, 없으면 (켜 둔 경우) 샘플을 보여 준다.
+  const mine: TaxProfile | null =
+    data.items.length > 0
+      ? { source: "mine", fetchedAt: "", taxpayer: { name: "", birthYear: 0, occupation: "" }, family: [], businesses: [], items: data.items, filings: [], extraFacts: [] }
+      : null;
+  const profile: TaxProfile | null = mine ?? (data.showSample ? mockProfile : null);
 
   if (!profile) {
     return (
       <main className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
         <h1 className="text-2xl font-bold">내 세금 한눈에</h1>
         <RentCard credit={rent?.credit ?? null} state={rent?.eligible ?? null} year={data.year} />
-        <p className="text-sm text-zinc-500">
-          홈택스·위택스 고지·환급 내역 올리기는 준비 중입니다. <Link className="underline" href="/settings/">설정</Link>에서 샘플 데이터를 켜면 화면을 미리 볼 수 있습니다.
-        </p>
+        <Link href="/items/" className="block rounded-xl border border-amber-300 p-5 hover:bg-amber-50/50 dark:border-amber-800 dark:hover:bg-amber-950/30">
+          <p className="font-semibold">내 세금 찾기 →</p>
+          <p className="mt-1 text-sm text-zinc-500">안 찾아간 환급금, 고지·체납을 홈택스·위택스에서 한 번씩 확인하고 적어 두면 여기에 모입니다.</p>
+        </Link>
+        <p className="text-xs text-zinc-500"><Link className="underline" href="/settings/">설정</Link>에서 샘플 데이터를 켜면 화면을 미리 볼 수 있습니다.</p>
       </main>
     );
   }
@@ -57,12 +63,14 @@ export default function Home() {
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">내 세금 한눈에</h1>
-          <p className="text-sm text-zinc-500">
-            {profile.taxpayer.name} · {profile.taxpayer.occupation}
-          </p>
+          {profile.source === "mock" && (
+            <p className="text-sm text-zinc-500">
+              {profile.taxpayer.name} · {profile.taxpayer.occupation}
+            </p>
+          )}
         </div>
         <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-          {profile.source === "mock" ? "샘플 데이터 (설정에서 끄기)" : "내 자료"}
+          {profile.source === "mock" ? "샘플 데이터 (설정에서 끄기)" : <Link href="/items/" className="underline">내 내역 고치기</Link>}
         </span>
       </header>
 
@@ -79,6 +87,7 @@ export default function Home() {
       <ItemTable title="국세 (홈택스)" items={profile.items.filter((i) => i.category === "national")} />
       <ItemTable title="지방세 (위택스)" items={profile.items.filter((i) => i.category === "local")} />
 
+      {profile.filings.length > 0 && (
       <section>
         <h2 className="mb-3 text-lg font-semibold">신고 이력</h2>
         <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
@@ -106,6 +115,7 @@ export default function Home() {
           </table>
         </div>
       </section>
+      )}
 
       <footer className="pb-8 text-xs text-zinc-500">
         이 앱은 조회와 분석을 돕는 도구입니다. 환급 신청과 납부는 홈택스·위택스에서 직접 확인 후 진행하세요.
@@ -142,6 +152,7 @@ function SummaryCard({ label, amount, count, tone }: { label: string; amount: nu
 }
 
 function ItemTable({ title, items }: { title: string; items: TaxItem[] }) {
+  if (items.length === 0) return null;
   return (
     <section>
       <h2 className="mb-3 text-lg font-semibold">{title}</h2>

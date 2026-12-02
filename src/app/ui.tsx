@@ -8,6 +8,7 @@ export function Nav() {
   const path = usePathname();
   const links = [
     { href: "/", label: "한눈에" },
+    { href: "/items/", label: "세금 찾기" },
     { href: "/rent/", label: "월세 공제" },
     { href: "/settings/", label: "내 정보·설정" },
   ];

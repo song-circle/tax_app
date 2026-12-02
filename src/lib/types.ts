@@ -52,7 +52,7 @@ export interface Business {
 }
 
 export interface TaxProfile {
-  source: "mock" | "codef";
+  source: "mock" | "codef" | "mine";
   fetchedAt: string;
   taxpayer: {
     name: string;
