@@ -47,9 +47,22 @@ const BRACKETS: [upTo: number, base: number, from: number, rate: number][] = [
   [Infinity, 384_060_000, 1_000_000_000, 0.45],
 ];
 
-export function incomeTax(taxBase: number): number {
+// 2022년 귀속까지의 세율(2022-12 개정 전). 경정청구 계산용.
+const BRACKETS_2022: [upTo: number, base: number, from: number, rate: number][] = [
+  [12_000_000, 0, 0, 0.06],
+  [46_000_000, 720_000, 12_000_000, 0.15],
+  [88_000_000, 5_820_000, 46_000_000, 0.24],
+  [150_000_000, 15_900_000, 88_000_000, 0.35],
+  [300_000_000, 37_600_000, 150_000_000, 0.38],
+  [500_000_000, 94_600_000, 300_000_000, 0.4],
+  [1_000_000_000, 174_600_000, 500_000_000, 0.42],
+  [Infinity, 384_600_000, 1_000_000_000, 0.45],
+];
+
+export function incomeTax(taxBase: number, year = 2026): number {
   const b = Math.max(0, taxBase);
-  const [, base, from, rate] = BRACKETS.find(([upTo]) => b <= upTo)!;
+  const table = year <= 2022 ? BRACKETS_2022 : BRACKETS;
+  const [, base, from, rate] = table.find(([upTo]) => b <= upTo)!;
   return Math.floor(base + (b - from) * rate);
 }
 

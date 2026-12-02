@@ -56,6 +56,26 @@ export const RENT_LAW = {
   rentCap: 10_000_000,
 };
 
+// 지난 연도(경정청구용) 기준. 2023년 이전은 2차 자료 대조라 확인이 더 필요하다.
+export interface RentRule {
+  salaryLimit: number;
+  incomeLimit: number;
+  rentCap: number;
+  highRateSalary: number;
+  highRateIncome: number;
+  low: number; // 기본 공제율
+  high: number; // 소득이 낮을 때 공제율
+  verified: boolean; // 조문 원문으로 확인했는지
+}
+
+export function rentRule(year: number): RentRule {
+  if (year >= 2024)
+    return { salaryLimit: 80_000_000, incomeLimit: 70_000_000, rentCap: 10_000_000, highRateSalary: 55_000_000, highRateIncome: 45_000_000, low: 0.15, high: 0.17, verified: year >= 2026 };
+  if (year >= 2022)
+    return { salaryLimit: 70_000_000, incomeLimit: 60_000_000, rentCap: 7_500_000, highRateSalary: 55_000_000, highRateIncome: 45_000_000, low: 0.15, high: 0.17, verified: false };
+  return { salaryLimit: 70_000_000, incomeLimit: 60_000_000, rentCap: 7_500_000, highRateSalary: 55_000_000, highRateIncome: 40_000_000, low: 0.1, high: 0.12, verified: false };
+}
+
 function yes(v: boolean | null | undefined, label: string, okNote: string, failNote: string, unknownNote: string): RentCheck {
   if (v === true) return { label, state: "ok", note: okNote };
   if (v === false) return { label, state: "fail", note: failNote };
@@ -63,20 +83,21 @@ function yes(v: boolean | null | undefined, label: string, okNote: string, failN
 }
 
 export function rentCredit(input: RentInput): RentResult {
-  const L = RENT_LAW;
+  const L = rentRule(input.year);
+  const capText = `${L.rentCap / 10_000}만원`;
   const income = input.comprehensiveIncome ?? earnedIncomeAmount(input.totalSalary);
   const checks: RentCheck[] = [];
   const won = (n: number) => `${new Intl.NumberFormat("ko-KR").format(n)}원`;
 
   checks.push(
     input.totalSalary <= L.salaryLimit
-      ? { label: "총급여 8천만원 이하", state: "ok", note: `총급여 ${won(input.totalSalary)}` }
-      : { label: "총급여 8천만원 이하", state: "fail", note: `총급여 ${won(input.totalSalary)} — 기준 초과` },
+      ? { label: `총급여 ${L.salaryLimit / 10_000_000}천만원 이하`, state: "ok", note: `총급여 ${won(input.totalSalary)}` }
+      : { label: `총급여 ${L.salaryLimit / 10_000_000}천만원 이하`, state: "fail", note: `총급여 ${won(input.totalSalary)} — 기준 초과` },
   );
   checks.push(
     income <= L.incomeLimit
-      ? { label: "종합소득금액 7천만원 이하", state: "ok", note: `종합소득금액 ${won(income)}` }
-      : { label: "종합소득금액 7천만원 이하", state: "fail", note: `종합소득금액 ${won(income)} — 기준 초과` },
+      ? { label: `종합소득금액 ${L.incomeLimit / 10_000_000}천만원 이하`, state: "ok", note: `종합소득금액 ${won(income)}` }
+      : { label: `종합소득금액 ${L.incomeLimit / 10_000_000}천만원 이하`, state: "fail", note: `종합소득금액 ${won(income)} — 기준 초과` },
   );
   checks.push(yes(input.homeless, "12월 31일 기준 세대 전원 무주택", "무주택", "집이 있는 세대는 받을 수 없습니다", "12월 31일에 세대원 누구도 집이 없는지 확인하세요"));
   if (input.householdHead === false) {
@@ -99,18 +120,19 @@ export function rentCredit(input: RentInput): RentResult {
   const paid = input.payments.filter((p) => p.month.startsWith(`${input.year}-`)).reduce((a, p) => a + Math.max(0, p.amount), 0);
   const subsidy = Math.max(0, input.subsidy ?? 0);
   const eligibleRent = Math.min(Math.max(0, paid - subsidy), L.rentCap);
-  const rate = input.totalSalary <= L.highRateSalary && income <= L.highRateIncome ? 0.17 : 0.15;
+  const rate = input.totalSalary <= L.highRateSalary && income <= L.highRateIncome ? L.high : L.low;
 
   const states = checks.map((c) => c.state);
   const eligible: CheckState = states.includes("fail") ? "fail" : states.includes("unknown") ? "unknown" : "ok";
   const credit = eligible === "fail" ? 0 : Math.floor(eligibleRent * rate);
 
   const notes = [
-    `공제율 ${Math.round(rate * 100)}%: 총급여 5,500만원 이하이면서 종합소득금액 4,500만원 이하면 17%, 아니면 15%.`,
+    `공제율 ${Math.round(rate * 100)}%: 총급여 5,500만원 이하이면서 종합소득금액 ${L.highRateIncome / 10_000}만원 이하면 ${Math.round(L.high * 100)}%, 아니면 ${Math.round(L.low * 100)}%.`,
     "공제액은 낸 세금(산출세액)에서 빠지므로, 낼 세금이 공제액보다 적으면 그만큼만 줄어듭니다.",
     "관리비는 월세에 들어가지 않습니다. 계약서에 월세와 관리비가 나뉘어 있으면 월세만 적으세요.",
   ];
-  if (paid - subsidy > L.rentCap) notes.push(`월세는 1년에 1,000만원까지만 공제 대상입니다(낸 금액 ${won(paid - subsidy)}).`);
+  if (paid - subsidy > L.rentCap) notes.push(`월세는 1년에 ${capText}까지만 공제 대상입니다(낸 금액 ${won(paid - subsidy)}).`);
+  if (!L.verified && input.year < 2026) notes.push(`${input.year}년 기준(한도·공제율)은 법 조문 원문이 아니라 2차 자료로 맞춘 값입니다.`);
   if (subsidy > 0) notes.push(`국가·지자체 지원금 ${won(subsidy)}은 공제 대상에서 뺐습니다.`);
   notes.push("2025년 12월 개정으로 배우자와 관련된 조항이 추가되었다고 알려져 있지만 이 앱은 아직 반영하지 않았습니다. 부부가 각각 월세를 내면 국세청 안내를 확인하세요.");
 
