@@ -93,7 +93,7 @@ export default function GuidePage() {
   const cur = STEPS[step];
 
   return (
-    <div className="space-y-6" ref={top}>
+    <div className="space-y-6 scroll-mt-16" ref={top}>
       <div className="flex flex-wrap items-center gap-1 text-xs">
         {STEPS.map((x, i) => (
           <button key={x.title} onClick={() => go(i)}
