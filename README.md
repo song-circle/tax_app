@@ -25,7 +25,7 @@
 | AI 분석 (선택): 본인 Claude API 키로 기기에서 바로 호출 | ✅ |
 | 홈택스·위택스 내려받은 파일 올려서 내 고지·환급 내역 보기 | 🚧 다음 |
 | 주택자금 소득공제(청약저축·전세대출·주택담보대출 이자) | ✅ |
-| 간소화 PDF 읽어서 자동 채우기 | 🚧 |
+| 간소화 PDF 읽어서 자동 채우기(보험료·의료비·교육비·카드·4대보험) | ✅ |
 | 폰 앱(Android): push마다 Releases에 APK | ✅ (개발용 서명) |
 | 플레이스토어 출시: [테스터 모집](https://song-circle.github.io/tax_app/beta/), [개인정보처리방침](https://song-circle.github.io/tax_app/privacy/) | 🚧 테스터 모집 준비 |
 
