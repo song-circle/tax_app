@@ -8,6 +8,7 @@ import { WonInput } from "../ui";
 export default function SettingsPage() {
   const { data, loaded, update, setData } = useMyData();
   const [msg, setMsg] = useState("");
+  const [pdfMsg, setPdfMsg] = useState("");
   if (!loaded) return null;
 
   function download() {
@@ -43,12 +44,12 @@ export default function SettingsPage() {
         card: { ...d.card, ...f.card },
         yearend: { ...d.yearend, socialInsurance: f.socialInsurance },
       }));
-      setMsg(
+      setPdfMsg(
         "채웠습니다. 실손보험금으로 돌려받은 의료비는 직접 빼 주세요." +
           (f.people > 1 ? " 가족 의료비는 '일반'에 넣었습니다. 6세 이하·65세 이상·장애인이면 의료비 화면에서 옮겨 주세요." : ""),
       );
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : String(e));
+      setPdfMsg(e instanceof Error ? e.message : String(e));
     }
   }
 
@@ -63,6 +64,7 @@ export default function SettingsPage() {
           간소화 PDF 고르기
           <input type="file" accept="application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPdf(e.target.files[0])} />
         </label>
+        {pdfMsg && <p className="text-sm text-emerald-700">{pdfMsg}</p>}
       </section>
 
       <section className="space-y-3 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
