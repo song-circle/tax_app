@@ -20,10 +20,11 @@ export interface ChildResult {
 export const CHILD_LAW = {
   article: "소득세법 제59조의2",
   url: "https://www.law.go.kr/법령/소득세법/제59조의2",
-  checkedAt: "2026-12-02",
+  checkedAt: "2026-12-14",
 };
 
-// 과세연도별 대상 나이(이상). 2025년까지 8세, 2026년 9세부터 해마다 1세씩, 2030년 13세(부칙, 2차 자료 기준).
+// 과세연도별 대상 나이(이상). 2025년까지 8세, 2026년 9세부터 해마다 1세씩, 2030년 13세
+// (부칙 <법률 제21548호> 제2조 ②, law.go.kr 원문 2026-12-14 확인).
 export function childMinAge(year: number): number {
   if (year <= 2025) return 8;
   return Math.min(13, 9 + (year - 2026));
@@ -32,7 +33,9 @@ export function childMinAge(year: number): number {
 export function childCredit(year: number, children: Child[]): ChildResult {
   const minAge = childMinAge(year);
   // 과세기간 종료일(12월 31일) 현재 만 나이 = 연도 - 태어난 해
-  const eligible = children.filter((c) => year - c.birthYear >= minAge).length;
+  // 같은 부칙 제2조 ③: 2017년생에게는 단계 기준(②)을 적용하지 않음 → 본조의 13세 이상이 그대로 적용된다.
+  const ageOf = (c: Child) => (c.birthYear === 2017 && year >= 2026 && year <= 2029 ? 13 : minAge);
+  const eligible = children.filter((c) => year - c.birthYear >= ageOf(c)).length;
   const base = eligible === 0 ? 0 : eligible === 1 ? 250_000 : 550_000 + (eligible - 2) * 400_000;
   const birth = children
     .filter((c) => c.birthYear === year)
@@ -41,7 +44,7 @@ export function childCredit(year: number, children: Child[]): ChildResult {
     `${year}년 귀속은 ${minAge}세 이상 자녀가 대상입니다(그보다 어린 자녀는 아동수당을 받으므로 제외).`,
     "기본공제를 받는 자녀만 해당합니다. 맞벌이면 자녀를 기본공제 받는 쪽 한 명만 받습니다.",
     "그해 태어나거나 입양한 자녀는 나이와 상관없이 출산·입양 공제(첫째 30만, 둘째 50만, 셋째 이상 70만원)를 받습니다.",
-    "나이 기준을 해마다 1세씩 올리는 부칙은 원문을 확인하지 못했습니다(2026년 9세 이상이라는 2차 자료 기준).",
+    "2017년생 자녀는 부칙에 따라 2026~2029년에는 대상이 아닙니다(13세가 되는 2030년부터 대상).",
   ];
   return { minAge, eligible, base, birth, credit: base + birth, notes };
 }

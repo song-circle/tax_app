@@ -10,9 +10,13 @@ describe("자녀세액공제", () => {
     expect(childMinAge(2031)).toBe(13);
   });
 
-  it("2026년: 9세 이상 자녀만", () => {
-    // 2017년생 = 9세(대상), 2018년생 = 8세(제외)
-    expect(childCredit(2026, [{ birthYear: 2017 }, { birthYear: 2018 }]).base).toBe(250_000);
+  it("2026년: 9세 이상 자녀만, 2017년생은 부칙으로 제외", () => {
+    // 2016년생 = 10세(대상), 2018년생 = 8세(제외)
+    expect(childCredit(2026, [{ birthYear: 2016 }, { birthYear: 2018 }]).base).toBe(250_000);
+    // 2017년생 = 9세지만 부칙 제2조 ③으로 2026~2029년 제외, 2030년(13세)부터 대상
+    expect(childCredit(2026, [{ birthYear: 2017 }]).base).toBe(0);
+    expect(childCredit(2029, [{ birthYear: 2017 }]).base).toBe(0);
+    expect(childCredit(2030, [{ birthYear: 2017 }]).base).toBe(250_000);
   });
 
   it("1명 25만, 2명 55만, 3명 95만, 4명 135만", () => {
