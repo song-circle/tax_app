@@ -1,6 +1,6 @@
 // 주택자금 소득공제: 주택청약종합저축(조세특례제한법 제87조 ②, 2026-01-01 시행본 확인),
 // 전세대출 원리금 상환액(소득세법 제52조 ④), 주택담보대출 이자(제52조 ⑤⑥).
-// 제52조는 casenote 2024-01-01 시행본 기준이라 그 뒤 개정 여부는 확인하지 못했다.
+// 제52조 ④⑤⑥은 law.go.kr 2026-07-01 시행본 원문과 2026-12-14 대조함.
 
 export type MortgageTier = "none" | "t2000" | "t1800" | "t800" | "t600";
 
@@ -32,7 +32,7 @@ export const TIER_LIMIT: Record<MortgageTier, number> = {
 export const HOUSING_LAW = {
   article: "조세특례제한법 제87조, 소득세법 제52조",
   url: "https://www.law.go.kr/법령/조세특례제한법/제87조",
-  checkedAt: "2026-12-02",
+  checkedAt: "2026-12-14",
 };
 
 export function housingDeduction(x: HousingInput): HousingResult {
@@ -52,7 +52,6 @@ export function housingDeduction(x: HousingInput): HousingResult {
     "전세대출 원리금: 무주택 세대주, 국민주택규모 이하, 금융기관(또는 요건을 갖춘 개인) 대출. 40%이고 청약저축과 합쳐 400만원까지.",
     "주택담보대출 이자: 취득 당시 기준시가 6억원 이하, 상환기간·고정금리·분할상환 조건에 따라 한도 600만~2,000만원(위 공제와 합쳐서).",
     "청약통장을 5년 안에 해지하면(당첨 등 제외) 공제받은 세금을 다시 낼 수 있습니다.",
-    "소득세법 제52조는 2024년 시행본까지만 확인했습니다.",
   ];
   if (!ok) notes.unshift("무주택 세대주가 아니면 청약저축·전세대출 공제를 받을 수 없습니다(세대주 '예'를 고르면 계산합니다).");
   return { subscription, lease, mortgage, deduction, notes };

@@ -140,7 +140,7 @@ export default function MedicalPage() {
         ))}
         <p className="text-lg font-bold text-emerald-600">{formatWon(ie.education)} <span className="text-sm font-normal text-zinc-500">공제 대상 {formatWon(ie.eduBase)} × 15%</span></p>
         <ul className="list-disc space-y-1 pl-5 text-xs text-zinc-500">{ie.notes.map((n) => <li key={n}>{n}</li>)}</ul>
-        <p className="text-xs text-zinc-500">근거: <a className="underline" href={INSEDU_LAW.url} target="_blank" rel="noreferrer">{INSEDU_LAW.article}</a> (원문 미확인)</p>
+        <p className="text-xs text-zinc-500">근거: <a className="underline" href={INSEDU_LAW.url} target="_blank" rel="noreferrer">{INSEDU_LAW.article}</a></p>
       </section>
 
       <p className="text-xs text-zinc-500">

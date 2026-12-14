@@ -2,7 +2,7 @@
 //
 // 계산은 이 코드가 하고, 확인할 수 없는 요건은 '확인 필요'로 돌려준다.
 // 기준: 2026년 귀속(시행 2026-09-18 조문 ①항 확인). 2025-12-23 개정으로
-// 생긴 ②항(배우자 관련으로 알려짐)은 원문을 확인하지 못해 반영하지 않았다.
+// 생긴 ②항(공제받은 세대주의 배우자도 주소를 달리하는 등 요건이면 추가 공제, 부부 합산 1천만원)은 원문 확인(2026-12-14), 계산에는 넣지 않고 안내만.
 
 import { earnedIncomeAmount } from "./earned";
 
@@ -134,7 +134,7 @@ export function rentCredit(input: RentInput): RentResult {
   if (paid - subsidy > L.rentCap) notes.push(`월세는 1년에 ${capText}까지만 공제 대상입니다(낸 금액 ${won(paid - subsidy)}).`);
   if (!L.verified && input.year < 2026) notes.push(`${input.year}년 기준(한도·공제율)은 법 조문 원문이 아니라 2차 자료로 맞춘 값입니다.`);
   if (subsidy > 0) notes.push(`국가·지자체 지원금 ${won(subsidy)}은 공제 대상에서 뺐습니다.`);
-  notes.push("2025년 12월 개정으로 배우자와 관련된 조항이 추가되었다고 알려져 있지만 이 앱은 아직 반영하지 않았습니다. 부부가 각각 월세를 내면 국세청 안내를 확인하세요.");
+  notes.push("2026년부터 세대주가 월세 공제를 받고, 배우자도 주소를 달리하는 등 요건을 갖추면 배우자도 따로 공제받을 수 있습니다(부부 월세 합계 1천만원까지). 이 앱은 한 사람 기준으로만 계산합니다.");
 
   return { eligible, checks, paid, eligibleRent, rate, credit, comprehensiveIncome: income, notes };
 }

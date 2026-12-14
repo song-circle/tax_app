@@ -1,6 +1,6 @@
 // 의료비 세액공제 (소득세법 제59조의4 ②).
 // 확인한 조문: 2026-01-01 시행본(법률 제21223호). 2026-07-01 시행 개정(법률 제21221호)에서
-// 이 조항이 바뀌었는지는 원문을 확인하지 못했다.
+// ②는 그 개정에서 바뀌지 않음(2026-12-14 원문 대조, 마지막 개정 2023-12-31).
 
 export interface MedicalInput {
   totalSalary: number;
@@ -49,7 +49,6 @@ export function medicalCredit(x: MedicalInput): MedicalResult {
     `총급여의 3%(${new Intl.NumberFormat("ko-KR").format(T)}원)를 넘게 쓴 의료비부터 공제됩니다.`,
     "실손보험금으로 돌려받은 금액은 빼고 적어야 합니다. 간소화 자료에 실손보험금이 따로 나옵니다.",
     "미용·성형 수술, 건강기능식품은 의료비가 아닙니다. 안경·콘택트렌즈는 1명당 50만원까지, 산후조리원은 출산 1회당 200만원까지로 알려져 있습니다(시행령, 이 앱은 아직 자동으로 나누지 않음).",
-    "2026년 7월 시행 개정 내용이 이 계산에 반영됐는지는 아직 확인하지 못했습니다.",
   ];
   return { threshold: T, bases: { general, special, premature, infertility }, credit, notes };
 }
