@@ -17,6 +17,8 @@ android {
     defaultConfig {
         applicationId "kr.songcircle.taxapp"
         minSdkVersion rootProject.ext.minSdkVersion
+        // 없으면 minSdk(26)로 잡혀서 플레이스토어가 업로드를 거부한다
+        targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode
         versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -39,13 +41,25 @@ android {
                 keyPassword 'android'
             }
         }
+        // 플레이스토어 업로드 키. 키 파일·비밀번호는 저장소 밖(tax-private)과 GitHub secret에만 있다.
+        release {
+            def ks = System.getenv('UPLOAD_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('UPLOAD_KEYSTORE_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('UPLOAD_KEYSTORE_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            minifyEnabled true
+            signingConfig signingConfigs.release
+            // Capacitor 기본값. 난독화 규칙을 따로 검증하기 전까지 끈다
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

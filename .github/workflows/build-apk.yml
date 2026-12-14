@@ -19,6 +19,7 @@ jobs:
     # 단계의 if:에서는 secrets를 직접 쓸 수 없어 환경 변수로 넘긴다
     env:
       HAS_DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_BASE64 != '' }}
+      HAS_UPLOAD_KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE_BASE64 != '' }}
 
     steps:
     - name: Checkout repository
@@ -89,6 +90,22 @@ jobs:
         echo "got  $GOT"
         [ "$WANT" = "$GOT" ] || { echo "APK 서명이 고정 키와 다릅니다"; exit 1; }
 
+    # 플레이스토어용 AAB. 업로드 키(UPLOAD_KEYSTORE_*)로 서명하고, versionCode는 APK와 같은 빌드 번호라 매번 올라간다
+    - name: Build release AAB
+      if: env.HAS_UPLOAD_KEYSTORE == 'true' && github.event_name != 'pull_request'
+      env:
+        UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+      run: |
+        echo "${{ secrets.UPLOAD_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
+        export UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+        cd android
+        ./gradlew bundleRelease --no-daemon --stacktrace \
+          -PappVersionCode=${{ github.run_number }} \
+          -PappVersionName=1.0.${{ github.run_number }}
+        "$JAVA_HOME/bin/jarsigner" -verify app/build/outputs/bundle/release/app-release.aab | tail -1
+        cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/tax-app-1.0.${{ github.run_number }}.aab"
+        rm "$RUNNER_TEMP/upload.jks"
+
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
       with:
@@ -112,8 +129,12 @@ jobs:
           2. 설정 → 보안 → 출처를 알 수 없는 앱 설치 허용
           3. APK 파일 실행해서 설치
 
+          `.aab` 파일은 플레이스토어 업로드용입니다(폰에 직접 설치하는 파일이 아님).
+
           업데이트는 새 APK를 그대로 덮어 설치합니다. 앱을 지우면 앱 안 자료도 지워지니, 지우기 전에 설정 → 파일로 내보내기를 하세요.
-        files: android/app/build/outputs/apk/debug/app-debug.apk
+        files: |
+          android/app/build/outputs/apk/debug/app-debug.apk
+          ${{ runner.temp }}/tax-app-1.0.${{ github.run_number }}.aab
         draft: false
         prerelease: false
       env:
