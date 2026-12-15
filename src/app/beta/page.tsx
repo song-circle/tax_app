@@ -6,7 +6,7 @@ export const metadata = { title: "테스터 모집 · 내 세금 한눈에" };
 
 // 구글 그룹 주소가 정해지면 넣는다. 비어 있으면 '준비 중'으로 보인다.
 const JOIN_URL = "https://groups.google.com/g/taxapp-testers";
-const OPT_IN_URL = "";
+const OPT_IN_URL = "https://play.google.com/apps/testing/kr.songcircle.taxapp";
 
 export default function BetaPage() {
   return (
