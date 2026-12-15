@@ -26,6 +26,16 @@ export default function RentPage() {
   const fillAll = (upTo: number) =>
     setRent((r) => ({ ...r, payments: [...r.payments.filter((p) => !p.month.startsWith(`${data.year}-`)), ...monthKeys.slice(0, upTo).map((m) => ({ month: m, amount: r.monthly }))] }));
 
+  const thisMonth = new Date().getFullYear() === data.year ? new Date().getMonth() + 1 : 12;
+  // 월세를 넣으면 1월~이번 달 칸을 같은 금액으로 채운다. 칸을 따로 고친 적이 있으면(금액이 다르면) 건드리지 않는다.
+  const setMonthly = (v: number) =>
+    setRent((r) => {
+      const mine = r.payments.filter((p) => p.month.startsWith(`${data.year}-`));
+      const auto = mine.every((p) => p.amount === r.monthly);
+      if (!auto || !v) return { ...r, monthly: v };
+      return { ...r, monthly: v, payments: [...r.payments.filter((p) => !p.month.startsWith(`${data.year}-`)), ...monthKeys.slice(0, thisMonth).map((m) => ({ month: m, amount: v }))] };
+    });
+
   if (!loaded) return null;
   const result =
     data.totalSalary === null
@@ -36,7 +46,6 @@ export default function RentPage() {
           comprehensiveIncome: data.otherIncome ? earnedIncomeAmount(data.totalSalary) + data.otherIncome : undefined,
           ...rent,
         });
-  const thisMonth = new Date().getFullYear() === data.year ? new Date().getMonth() + 1 : 12;
 
   return (
     <div className="space-y-8">
@@ -91,7 +100,7 @@ export default function RentPage() {
         <h2 className="font-semibold">3. 낸 월세</h2>
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm">계약서상 월세(관리비 빼고)</span>
-          <WonInput value={rent.monthly || null} onChange={(v) => setRent((r) => ({ ...r, monthly: v ?? 0 }))} />
+          <WonInput value={rent.monthly || null} onChange={(v) => setMonthly(v ?? 0)} />
           <button type="button" disabled={!rent.monthly} onClick={() => fillAll(thisMonth)} className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm disabled:opacity-40 dark:border-zinc-700">
             1~{thisMonth}월 모두 냈어요
           </button>

@@ -2,11 +2,13 @@
 
 // 연말정산 따라가기: 공제 화면들을 순서대로 하나씩 보여 준다. 각 단계는 기존 화면을 그대로 쓴다.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMyData, type MyData } from "@/lib/store";
 import { summarize } from "@/lib/summary";
 import { formatWon } from "@/lib/format";
 import { WonInput } from "../ui";
+import { PdfImport } from "../pdf-import";
+import { payslipYear, type Payslip } from "@/lib/payslip";
 import RentPage from "../rent/page";
 import CardPage from "../card/page";
 import HousingPage from "../housing/page";
@@ -28,6 +30,8 @@ function IncomeStep() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">내 소득과 급여명세서</h1>
+      <PdfImport />
+      <PayslipEstimate />
       <section className="space-y-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
         {row("연도", "연말정산할 해", (
           <select value={data.year} onChange={(e) => update((d) => ({ ...d, year: Number(e.target.value) }))}
@@ -41,6 +45,49 @@ function IncomeStep() {
         {row("근로 말고 다른 소득금액", "부업·프리랜서·이자 등. 없으면 비워 두기", <WonInput value={data.otherIncome} onChange={(v) => update((d) => ({ ...d, otherIncome: v }))} />)}
       </section>
     </div>
+  );
+}
+
+// 급여명세서 한 달 치로 총급여·이미 낸 소득세·4대보험 1년 합계를 채운다.
+function PayslipEstimate() {
+  const { data, update } = useMyData();
+  const thisYear = new Date().getFullYear() === data.year;
+  const [p, setP] = useState<Payslip>({ monthlyTaxable: 0, monthlyIncomeTax: 0, monthlyInsurance: 0, months: 12, bonus: 0, bonusTax: 0 });
+  const [done, setDone] = useState("");
+  const set = (k: keyof Payslip, v: number | null) => setP((x) => ({ ...x, [k]: v ?? 0 }));
+  const y = payslipYear(p);
+  const fields: [keyof Payslip, string][] = [
+    ["monthlyTaxable", "한 달 과세 급여 (식대 등 비과세 빼고)"],
+    ["monthlyIncomeTax", "한 달 소득세 (지방소득세 빼고)"],
+    ["monthlyInsurance", "한 달 국민연금+건강+고용보험"],
+    ["bonus", "상여·성과급 1년 합계 (없으면 비움)"],
+    ["bonusTax", "상여에서 뗀 소득세 합계"],
+  ];
+  function apply() {
+    const keepIns = data.yearend.socialInsurance > 0 && !p.monthlyInsurance;
+    update((d) => ({ ...d, totalSalary: y.totalSalary, yearend: { ...d.yearend, prepaid: y.prepaid, socialInsurance: keepIns ? d.yearend.socialInsurance : y.socialInsurance } }));
+    setDone("채웠습니다. 아래 칸에서 확인하세요." + (keepIns ? " 4대보험은 간소화 PDF 값을 그대로 뒀습니다." : ""));
+  }
+  return (
+    <details className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <summary className="cursor-pointer font-semibold">급여명세서 한 장으로 1년치 계산하기</summary>
+      <div className="mt-4 space-y-3">
+        <p className="text-sm text-zinc-500">매달 같은 금액이면 한 달 치만 넣으세요. {thisYear ? "아직 안 받은 달도 같은 금액으로 셉니다." : ""}</p>
+        {fields.map(([k, label]) => (
+          <div key={k} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-sm">{label}</span>
+            <WonInput value={p[k] || null} onChange={(v) => set(k, v)} />
+          </div>
+        ))}
+        <label className="flex items-center gap-2 text-sm">그해 일한 달
+          <input type="number" min={1} max={12} value={p.months} onChange={(e) => set("months", Math.min(12, Math.max(1, Number(e.target.value) || 1)))}
+            className="w-16 rounded-md border border-zinc-300 bg-white px-2 py-1 text-right dark:border-zinc-700 dark:bg-zinc-900" />개월
+        </label>
+        <p className="text-sm">→ 총급여 <b>{formatWon(y.totalSalary)}</b> · 이미 낸 소득세 <b>{formatWon(y.prepaid)}</b> · 4대보험 <b>{formatWon(y.socialInsurance)}</b></p>
+        <button type="button" disabled={!p.monthlyTaxable} onClick={apply} className="rounded-md bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900">이 값으로 채우기</button>
+        {done && <p className="text-sm text-emerald-700">{done}</p>}
+      </div>
+    </details>
   );
 }
 
