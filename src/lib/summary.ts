@@ -37,7 +37,8 @@ export function summarize(d: MyData): Summary | null {
   const ie = insEduCredit(d.insedu);
   // 무주택 세대주 여부는 월세 화면의 답을 같이 쓴다(둘 다 '무주택 세대주'가 요건).
   const homelessHead = d.rent ? (d.rent.homeless === true && d.rent.householdHead === true ? true : d.rent.homeless === false || d.rent.householdHead === false ? false : null) : null;
-  const housing = housingDeduction({ totalSalary: salary, homelessHead, ...d.housing }).deduction;
+  const hd = housingDeduction({ totalSalary: salary, homelessHead, ...d.housing });
+  const housing = hd.deduction;
   const card = cardDeduction({ totalSalary: salary, ...d.card }).deduction;
   const child = childCredit(d.year, d.children).credit;
   const pension = pensionCredit({ totalSalary: salary, incomeAmount: income, onlyEarned: !d.otherIncome, ...d.pension }).credit;
@@ -45,6 +46,7 @@ export function summarize(d: MyData): Summary | null {
     totalSalary: salary,
     ...d.yearend,
     otherDeduction: d.yearend.otherDeduction + card + housing,
+    housingSpecial: hd.lease + hd.mortgage,
     otherCredit: d.yearend.otherCredit + child + pension,
     specialCredits: medical + donation + ie.insurance + ie.education,
     rentCredit: rent && rent.eligible !== "fail" ? rent.credit : 0,

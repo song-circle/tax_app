@@ -6,6 +6,7 @@
 export interface YesoneFill {
   year: number;
   socialInsurance: number;
+  nationalPension: number; // socialInsurance 중 국민연금
   insurance: number;
   disabledInsurance: number;
   eduSelf: number;
@@ -37,6 +38,7 @@ export function parseYesone(xml: string): YesoneFill {
   const f: YesoneFill = {
     year: num(/<att_year>(\d+)<\/att_year>/.exec(xml)?.[1]),
     socialInsurance: 0,
+    nationalPension: 0,
     insurance: 0,
     disabledInsurance: 0,
     eduSelf: 0,
@@ -52,7 +54,10 @@ export function parseYesone(xml: string): YesoneFill {
       const datas = [...man.matchAll(/<data\b([^>]*)>([^]*?)<\/data>/g)].map(([, a, b]) => ({ code: /dat_cd="(\w+)"/.exec(a)?.[1], sum: /<sum\b([^>]*)>(-?\d*)<\/sum>/.exec(b) }));
       const total = (pick: (code?: string) => boolean = () => true) => datas.filter((d) => pick(d.code)).reduce((a, d) => a + num(d.sum?.[2]), 0);
       const sd = (t: string) => num(new RegExp(`<${t}>(-?\\d+)</${t}>`).exec(man)?.[1]);
-      if (form === "O101M" || form === "S101M" || form === "P102M") f.socialInsurance += total();
+      if (form === "O101M" || form === "S101M" || form === "P102M") {
+        f.socialInsurance += total();
+        if (form === "P102M") f.nationalPension += total();
+      }
       else if (form === "A102Y") {
         f.insurance += total((c) => c === "G0001");
         f.disabledInsurance += total((c) => c !== "G0001");

@@ -11,7 +11,7 @@ const blank = (year: number): MissedInput => ({
   totalSalary: 0,
   taxBase: 0,
   decidedTax: 0,
-  usedStandard: true,
+  usedStandard: false, // 건강보험료를 공제받는 직장인은 대부분 표준세액공제를 안 받는다
   claimedMedical: 0,
   claimedDonation: 0,
   claimedPension: 0,
@@ -24,7 +24,7 @@ const blank = (year: number): MissedInput => ({
   missedPension: 0,
 });
 
-type MoneyKey = "totalSalary" | "taxBase" | "decidedTax" | "claimedMedical" | "claimedDonation" | "claimedPension" | "missedRent" | "missedMedical" | "missedDonation" | "missedPension";
+type MoneyKey = "health" | "totalSalary" | "taxBase" | "decidedTax" | "claimedMedical" | "claimedDonation" | "claimedPension" | "missedRent" | "missedMedical" | "missedDonation" | "missedPension";
 
 const RECEIPT: { key: MoneyKey; label: string; help: string }[] = [
   { key: "totalSalary", label: "총급여", help: "원천징수영수증 '총급여'(16번)" },
@@ -86,6 +86,12 @@ export default function MissedPage() {
           <input type="checkbox" checked={x.usedStandard} onChange={(e) => set({ usedStandard: e.target.checked })} />
           그해 &apos;표준세액공제 13만원&apos;을 받았다 (영수증의 표준세액공제 칸에 130,000이 있으면)
         </label>
+        {x.usedStandard && (
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="text-sm">그해 낸 건강·장기요양·고용보험료</p><p className="text-xs text-zinc-500">표준세액공제를 포기하면 이 보험료를 대신 공제받을 수 있습니다. 국민연금은 빼고 넣으세요.</p></div>
+            <WonInput value={x.health || null} onChange={(v) => set({ health: v ?? 0 })} />
+          </div>
+        )}
       </section>
 
       <section className="space-y-3 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">

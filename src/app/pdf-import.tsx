@@ -22,7 +22,7 @@ export function PdfImport() {
         medical: { ...d.medical, ...f.medical },
         insedu: { ...d.insedu, insurance: f.insurance, disabledInsurance: f.disabledInsurance, eduSelf: f.eduSelf },
         card: { ...d.card, ...f.card },
-        yearend: { ...d.yearend, socialInsurance: f.socialInsurance },
+        yearend: { ...d.yearend, socialInsurance: f.socialInsurance, nationalPension: f.nationalPension },
       }));
       const c = f.card;
       setMsg({

@@ -17,6 +17,7 @@ export interface MissedInput {
   taxBase: number; // 과세표준
   decidedTax: number; // 결정세액(소득세)
   usedStandard: boolean; // 그해 표준세액공제(13만원)를 받았나
+  health?: number; // 표준세액공제를 받았을 때: 그해 본인이 낸 건강·장기요양·고용보험료(그때는 공제 안 됨)
   claimedMedical: number; // 그해 이미 공제받은 의료비(공제 대상 금액)
   claimedDonation: number; // 그해 이미 공제받은 기부금
   claimedPension: number; // 그해 이미 공제받은 연금저축·IRP 납입액
@@ -34,7 +35,7 @@ export interface MissedResult {
   deadline: string; // 경정청구 마감일
   open: boolean; // 아직 청구할 수 있나
   byDeduction: number; // 인적공제로 줄어드는 세금
-  byCredits: number; // 세액공제로 줄어드는 세금(표준세액공제 포기분 반영)
+  byCredits: number; // 세액공제(와 표준세액공제 대신 받는 보험료 공제)로 줄어드는 세금, 표준세액공제 포기분 반영
   refund: number; // 돌려받을 소득세(결정세액 한도)
   localRefund: number; // 지방소득세 10%
   parts: { label: string; amount: number }[];
@@ -53,8 +54,8 @@ export function missed(x: MissedInput, today = new Date()): MissedResult {
   // 1) 인적공제: 과세표준이 줄어 산출세액과 근로소득세액공제가 같이 바뀐다.
   const extra = nz(x.missedPeople) * 1_500_000 + nz(x.missedElderly) * 1_000_000 + nz(x.missedDisabled) * 2_000_000;
   const before = incomeTax(x.taxBase, x.year) - earnedTaxCredit(incomeTax(x.taxBase, x.year), x.totalSalary);
-  const newBase = Math.max(0, x.taxBase - extra);
-  const after = incomeTax(newBase, x.year) - earnedTaxCredit(incomeTax(newBase, x.year), x.totalSalary);
+  const taxAt = (base: number) => incomeTax(base, x.year) - earnedTaxCredit(incomeTax(base, x.year), x.totalSalary);
+  const after = taxAt(x.taxBase - extra);
   const byDeduction = Math.max(0, before - after);
 
   // 2) 세액공제: 이미 받은 것에 더했을 때 늘어나는 만큼.
@@ -75,18 +76,23 @@ export function missed(x: MissedInput, today = new Date()): MissedResult {
   const penGain = pen(nz(x.claimedPension) + nz(x.missedPension)) - pen(nz(x.claimedPension));
 
   // 표준세액공제를 받았던 사람이 월세·의료비·기부금을 새로 넣으면 13만원은 포기해야 한다.
-  let special = rentGain + medGain + donGain;
-  if (x.usedStandard && special > 0) special = Math.max(0, special - STANDARD_CREDIT);
-  const byCredits = special + penGain;
+  // 대신 그때 못 받은 건강·고용보험료 소득공제를 받을 수 있다(소득세법 제52조 ①, 제59조의4 ⑨ 1호).
+  const healthGain = x.usedStandard ? Math.max(0, after - taxAt(x.taxBase - extra - nz(x.health ?? 0))) : 0;
+  const gain = rentGain + medGain + donGain + healthGain;
+  const switched = !x.usedStandard || gain > STANDARD_CREDIT; // 손해면 표준세액공제를 그대로 둔다
+  const byCredits = (switched ? gain - (x.usedStandard ? STANDARD_CREDIT : 0) : 0) + penGain;
 
   const refund = Math.min(nz(x.decidedTax), byDeduction + byCredits);
   const parts = [
     { label: "빠뜨린 가족 공제", amount: byDeduction },
-    { label: "월세", amount: rentGain },
-    { label: "의료비", amount: medGain },
-    { label: "기부금", amount: donGain },
+    ...(switched ? [
+      { label: "월세", amount: rentGain },
+      { label: "의료비", amount: medGain },
+      { label: "기부금", amount: donGain },
+      { label: "건강·고용보험료 공제", amount: healthGain },
+    ] : []),
     { label: "연금저축·IRP", amount: penGain },
-    ...(x.usedStandard && rentGain + medGain + donGain > 0 ? [{ label: "표준세액공제 포기", amount: -Math.min(STANDARD_CREDIT, rentGain + medGain + donGain) }] : []),
+    ...(x.usedStandard && switched ? [{ label: "표준세액공제 포기", amount: -STANDARD_CREDIT }] : []),
   ].filter((p) => p.amount !== 0);
 
   const notes = [

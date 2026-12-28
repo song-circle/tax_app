@@ -38,6 +38,20 @@ describe("놓친 공제 찾기", () => {
     expect(r.localRefund).toBe(89_000);
   });
 
+  it("표준세액공제를 포기하면 그해 건강·고용보험료 공제를 새로 받음", () => {
+    const r = missed({ ...base, missedRent: 6_000_000, health: 1_600_000 }, today);
+    expect(r.refund).toBe(1_020_000 - 130_000 + 240_000); // 160만 × 15%
+    const small = missed({ ...base, health: 500_000 }, today); // 7.5만 < 13만: 표준세액공제 유지
+    expect(small.refund).toBe(0);
+    expect(small.parts).toEqual([]);
+  });
+
+  it("보험료를 이미 공제받은 사람(표준세액공제 없음): 월세 + 부모님 1명", () => {
+    const r = missed({ ...base, decidedTax: 1_603_500, usedStandard: false, missedRent: 6_000_000, missedPeople: 1 }, today);
+    expect(r.refund).toBe(1_245_000);
+    expect(r.localRefund).toBe(124_500);
+  });
+
   it("2022년 월세는 750만원 한도", () => {
     const r = missed({ ...base, year: 2022, usedStandard: false, missedRent: 10_000_000 }, today);
     expect(r.refund).toBe(Math.floor(7_500_000 * 0.17));

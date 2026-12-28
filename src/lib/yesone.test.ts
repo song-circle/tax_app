@@ -41,6 +41,7 @@ describe("간소화 PDF", () => {
     expect(parseYesone(xml)).toEqual({
       year: 2025,
       socialInsurance: 1100 + 200 + 300,
+      nationalPension: 300,
       insurance: 57000,
       disabledInsurance: 0,
       eduSelf: 400,

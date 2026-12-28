@@ -45,8 +45,8 @@ describe("연말정산 미리보기", () => {
     expect(r.taxBase).toBe(28_750_000 - 1_500_000 - 3_600_000);
     expect(r.computedTax).toBe(incomeTax(23_650_000)); // 84만 + 965만×15% = 2,287,500
     expect(r.earnedCredit).toBe(684_000);
-    expect(r.standardUsed).toBe(true);
-    expect(r.decidedTax).toBe(2_287_500 - 684_000 - 130_000);
+    expect(r.standardUsed).toBe(false); // 보험료를 공제받으면 표준세액공제 13만원은 없음(제59조의4 ⑨)
+    expect(r.decidedTax).toBe(2_287_500 - 684_000);
     expect(r.balance).toBe(r.decidedTax - 1_200_000);
   });
 
@@ -54,6 +54,14 @@ describe("연말정산 미리보기", () => {
     const r = yearEnd({ ...base, rentCredit: 1_020_000 });
     expect(r.standardUsed).toBe(false);
     expect(r.credits).toBe(1_020_000);
+  });
+
+  it("보험료가 적으면 표준세액공제가 유리: 보험료·주택 대출 공제를 빼고 13만원, 국민연금은 유지", () => {
+    const r = yearEnd({ ...base, socialInsurance: 2_300_000, nationalPension: 1_800_000 }); // 건강·고용 50만 × 15% = 7.5만 < 13만
+    expect(r.standardUsed).toBe(true);
+    expect(r.taxBase).toBe(28_750_000 - 1_500_000 - 1_800_000);
+    const h = yearEnd({ ...base, socialInsurance: 2_300_000, nationalPension: 1_800_000, otherDeduction: 1_000_000, housingSpecial: 1_000_000 });
+    expect(h.standardUsed).toBe(false); // 150만 × 15% = 22.5만 > 13만
   });
 
   it("결정세액은 0원 밑으로 안 내려감", () => {

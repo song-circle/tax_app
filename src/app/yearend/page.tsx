@@ -11,6 +11,7 @@ type YE = MyData["yearend"];
 const MONEY: { key: keyof YE; label: string; help: string }[] = [
   { key: "prepaid", label: "이미 낸 소득세", help: "급여명세서의 '소득세'를 1년치 더한 것(지방소득세 빼고). 12월 급여까지 예상해서 넣으세요." },
   { key: "socialInsurance", label: "국민연금·건강보험·고용보험", help: "급여명세서에서 내가 낸 금액 1년 합계. 전액 소득공제됩니다." },
+  { key: "nationalPension", label: "그중 국민연금", help: "알면 넣으세요. 표준세액공제(13만원)와 비교할 때 씁니다" },
   { key: "otherDeduction", label: "그 밖의 소득공제", help: "다른 화면에 없는 소득공제를 알면 넣으세요. 신용카드·주택자금 공제는 각 화면에서 계산해 자동으로 들어갑니다." },
   { key: "otherCredit", label: "그 밖의 세액공제", help: "다른 화면에 없는 세액공제를 알면 넣으세요. 자녀·연금저축·보험료·교육비는 각 화면에서 계산해 자동으로 들어갑니다." },
 ];

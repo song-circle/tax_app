@@ -39,7 +39,7 @@ export interface MyData {
   pension: { savings: number; irp: number; isaTransfer: number };
   housing: { subscription: number; leaseRepay: number; mortgageInterest: number; tier: MortgageTier };
   card: { credit: number; debit: number; culture: number; market: number; transit: number; children: number };
-  yearend: { people: number; elderly: number; disabled: number; socialInsurance: number; otherDeduction: number; otherCredit: number; prepaid: number };
+  yearend: { people: number; elderly: number; disabled: number; socialInsurance: number; nationalPension?: number; otherDeduction: number; otherCredit: number; prepaid: number };
   checked: Record<string, string>; // 한 번씩 확인할 곳: id -> 확인한 날짜(YYYY-MM-DD)
   claudeKey: string; // 선택: AI 분석용 본인 키
   aiConsent: boolean; // AI로 보내는 것에 동의

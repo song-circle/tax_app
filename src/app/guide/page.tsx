@@ -42,6 +42,7 @@ function IncomeStep() {
         {row("총급여", "연봉에서 식대 같은 비과세를 뺀 금액. 급여명세서 1년치 '과세 급여' 합계(12월 예상 포함)", <WonInput value={data.totalSalary} onChange={(v) => update((d) => ({ ...d, totalSalary: v }))} />)}
         {row("이미 낸 소득세", "급여명세서 '소득세' 1년 합계(지방소득세 빼고)", <WonInput value={data.yearend.prepaid || null} onChange={(v) => setYE("prepaid", v ?? 0)} />)}
         {row("국민연금·건강보험·고용보험", "급여명세서에서 내가 낸 금액 1년 합계", <WonInput value={data.yearend.socialInsurance || null} onChange={(v) => setYE("socialInsurance", v ?? 0)} />)}
+        {row("그중 국민연금", "알면 넣으세요. 표준세액공제(13만원)와 비교할 때 씁니다", <WonInput value={data.yearend.nationalPension || null} onChange={(v) => setYE("nationalPension", v ?? 0)} />)}
         {row("근로 말고 다른 소득금액", "부업·프리랜서·이자 등. 없으면 비워 두기", <WonInput value={data.otherIncome} onChange={(v) => update((d) => ({ ...d, otherIncome: v }))} />)}
       </section>
     </div>
@@ -65,7 +66,7 @@ function PayslipEstimate() {
   ];
   function apply() {
     const keepIns = data.yearend.socialInsurance > 0 && !p.monthlyInsurance;
-    update((d) => ({ ...d, totalSalary: y.totalSalary, yearend: { ...d.yearend, prepaid: y.prepaid, socialInsurance: keepIns ? d.yearend.socialInsurance : y.socialInsurance } }));
+    update((d) => ({ ...d, totalSalary: y.totalSalary, yearend: { ...d.yearend, prepaid: y.prepaid, ...(keepIns ? {} : { socialInsurance: y.socialInsurance, nationalPension: 0 }) } }));
     setDone("채웠습니다. 아래 칸에서 확인하세요." + (keepIns ? " 4대보험은 간소화 PDF 값을 그대로 뒀습니다." : ""));
   }
   return (
